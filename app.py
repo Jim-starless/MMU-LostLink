@@ -26,7 +26,7 @@ def init_database():
     connection.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT NOT NULL,
+            username TEXT NOT NULL UNIQUE,
             email TEXT NOT NULL UNIQUE,
             password TEXT NOT NULL
         )
@@ -94,11 +94,18 @@ def signup():
             )
             connection.commit()
 
-        except sqlite3.IntegrityError:
-            errors["Email"] = "This email is already registered."
+        except sqlite3.IntegrityError as error_message:
+
+            if "email" in str(error_message):
+                errors["Email"] = "This email is already registered."
+            if "username" in str(error_message):
+                errors["Username"] = "This username is already registered"
+
             return render_template("signup.html", errors=errors, user_input=request.form)
 
-        connection.close()
+        finally:
+            connection.close()
+
         return "Sign up successfully but we dont have login page"
 
 
