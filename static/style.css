@@ -1,6 +1,8 @@
 
 .signup {
     max-width: 500px;
+    width: 100%;
+    min-width: 250px;
 }
 
 .signup form {
