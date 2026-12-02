@@ -79,6 +79,7 @@ def signup():
             errors["cPassword"] = "Password is incorrect."
         elif not cPassword:
             errors["cPassword"] = "Please confirm your password."
+
         if errors:
             return render_template("signup.html", errors=errors, user_input=request.form)
         
@@ -109,12 +110,24 @@ def signup():
         return "Sign up successfully but we dont have login page"
 
 @app.route("/login",methods=["POST","GET"])
-
 def login():
-    
-    if request.method == "GET":
-        return render_template("login.html")
-    
+    #Variables
+    errors = {}
 
+    if request.method == "GET":
+        return render_template("login.html", errors=errors)
+    
+    if request.method == "POST":
+        Username_or_email = request.form.get("Username_or_email")
+        Password = request.form.get("Password")
+
+        if not Username_or_email:
+            errors["Username_or_email"] = "Please enter your username or MMU email."
+
+        if not Password:
+            errors["Password"] = "Pleaser enter your password."
+        if errors:
+            return render_template("login.html", errors=errors)
+                                   
 if __name__ == "__main__":
     app.run(debug=True)
