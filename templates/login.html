@@ -20,8 +20,8 @@
                 <form action="/login" method="POST" novalidate>
                                 
                         <div class="form-floating mt-3">
-                            <input type="text" class="shadow-sm form-control" id="username_or_email" name="Username_or_email" placeholder="">
-                            <label for="username_or_email">Username or Email</label>
+                            <input type="text" class="shadow-sm form-control" id="username_or_email" name="Username_or_email" value="{{user_input.get('Username_or_email', '')}}" placeholder="">
+                            <label for="username_or_email">Username or MMU email</label>
                         </div>
                             {% if errors.Username_or_email %}
                                 <p class="text-danger ms-1">{{errors.Username_or_email}}</p>
@@ -38,8 +38,8 @@
                             {% endif %}
                     <!-- href link is empty!!! -->
                     <div class="d-flex flex-column align-items-center justify-content-center mt-5">
-                        <a href="">Forgot Username?</a><br>
-                        <a href="">Forgot Password?</a>
+                        <a href="">Forgot Password?</a><br>
+                        <a href="">Don't have an account?</a>
                     </div>
                     <div class="d-flex justify-content-end">
                         <button type="submit" class="btn btn-primary shadow-sm mt-4">Log in</button>

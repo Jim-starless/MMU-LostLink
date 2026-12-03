@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for
-from werkzeug.security import generate_password_hash
-import sqlite3, os, re 
+from werkzeug.security import generate_password_hash, check_password_hash
+import sqlite3, os, re, random, smtplib
 
 app = Flask(__name__)
 currentdirectory = os.path.dirname(os.path.abspath(__file__))
@@ -32,6 +32,8 @@ def init_database():
         )
     """)
 
+
+
 #HOMEPAGE ROUTE
 @app.route("/")
 def home():
@@ -46,7 +48,7 @@ def signup():
     errors = {}
 
     if request.method == "GET":
-        return render_template("signup.html", errors=errors, user_input={})
+        return render_template("signup.html", errors=errors, user_input=user_input)
 
     if request.method == "POST":
         Username = request.form.get("Username")
@@ -75,10 +77,10 @@ def signup():
         elif len(Password) < 8:
             errors["Password"] = "Password must be at least 8 characters"
 
-        if Password != cPassword:
-            errors["cPassword"] = "Password is incorrect."
-        elif not cPassword:
+        if not cPassword:
             errors["cPassword"] = "Please confirm your password."
+        elif Password != cPassword:
+            errors["cPassword"] = "Password is incorrect."
 
         if errors:
             return render_template("signup.html", errors=errors, user_input=request.form)
@@ -107,27 +109,46 @@ def signup():
         finally:
             connection.close()
 
-        return "Sign up successfully but we dont have login page"
+        return redirect(url_for("login"))
 
 @app.route("/login",methods=["POST","GET"])
 def login():
     #Variables
+    user_input = {}
     errors = {}
 
     if request.method == "GET":
-        return render_template("login.html", errors=errors)
+        return render_template("login.html", errors=errors, user_input=user_input)
     
     if request.method == "POST":
         Username_or_email = request.form.get("Username_or_email")
-        Password = request.form.get("Password")
+        input_password = request.form.get("Password")
 
         if not Username_or_email:
             errors["Username_or_email"] = "Please enter your username or MMU email."
 
-        if not Password:
+        if not input_password:
             errors["Password"] = "Pleaser enter your password."
+
         if errors:
-            return render_template("login.html", errors=errors)
+            return render_template("login.html", errors=errors, user_input=request.form)
+        
+        init_database()
+        connection = sqlite3.connect("database.db")
+        user = connection.execute("SELECT * FROM users WHERE username = ? OR email = ?", (Username_or_email, Username_or_email)).fetchone()
+        connection.close()
+        if user:
+            if check_password_hash(user[3], input_password):
+                pass
+            else:
+                errors["Password"] = "Incorrect password."
+        else:
+            errors["Username_or_email"] = f"No username or email with '{Username_or_email}' was found"
+        
+        if errors:
+            return render_template("login.html", errors=errors, user_input=request.form)
+        
+    return redirect(url_for("home"))
                                    
 if __name__ == "__main__":
     app.run(debug=True)
