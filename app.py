@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
+from email.message import EmailMessage
 import sqlite3, os, re, random, smtplib
 
 app = Flask(__name__)
@@ -32,7 +33,23 @@ def init_database():
         )
     """)
 
+def OTP():
+    OTP = ""
+    for i in range(6):
+        OTP += str(random.randint(0,9))
+    return OTP
 
+def send_OTP(OTP,email):
+    server = smtplib.STMP('smtp.gmail.com', 587)
+    server.starttls()
+
+    server.login("mmulostlink@gmail.com", "ypdy qhxr zxnl uvuy")
+    msg = EmailMessage()
+    msg["Subject"] = "Your MMU LostLink Verification Code"
+    msg["From"] = "MMU LostLink <mmulostlink@gmail.com>"
+    msg["To"] = email
+    msg.set_content(f"Your verification code is: {OTP}\n\nThis code expires in 5 minutes.")
+    server.send_message(msg)
 
 #HOMEPAGE ROUTE
 @app.route("/")
@@ -109,7 +126,7 @@ def signup():
         finally:
             connection.close()
 
-        return redirect(url_for("login"))
+        return redirect(url_for("OTP"))
 
 @app.route("/login",methods=["POST","GET"])
 def login():
@@ -139,7 +156,9 @@ def login():
         connection.close()
         if user:
             if check_password_hash(user[3], input_password):
-                pass
+                email = user[2]
+                OTP = OTP()
+                send_OTP(OTP, email)
             else:
                 errors["Password"] = "Incorrect password."
         else:
@@ -148,7 +167,11 @@ def login():
         if errors:
             return render_template("login.html", errors=errors, user_input=request.form)
         
-    return redirect(url_for("home"))
-                                   
+    return redirect(url_for("OTP"))
+
+@app.route("/OTP",methods=["POST","GET"])  
+def enterOTP():
+    pass
+
 if __name__ == "__main__":
     app.run(debug=True)
