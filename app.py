@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from email.message import EmailMessage
 import sqlite3, os, re, random, smtplib
@@ -125,7 +125,7 @@ def signup():
 
         finally:
             connection.close()
-
+        
         return redirect(url_for("OTP"))
 
 @app.route("/login",methods=["POST","GET"])
@@ -158,6 +158,7 @@ def login():
             if check_password_hash(user[3], input_password):
                 email = user[2]
                 OTP = OTP()
+                session['OTP_code'] = OTP
                 send_OTP(OTP, email)
             else:
                 errors["Password"] = "Incorrect password."
@@ -171,7 +172,13 @@ def login():
 
 @app.route("/OTP",methods=["POST","GET"])  
 def enterOTP():
-    pass
+    if request.method == "GET":
+        OTP = session.get("OTP_code")
+        #prevents users to enter OTP for no reason
+        if 'OTP' not in session:
+            return redirect(url_for("home"))
+        
+        return render_template("OTP.html")
 
 if __name__ == "__main__":
     app.run(debug=True)

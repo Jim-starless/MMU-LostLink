@@ -38,8 +38,12 @@
                             {% endif %}
                     <!-- href link is empty!!! -->
                     <div class="d-flex flex-column align-items-center justify-content-center mt-5">
-                        <a href="">Forgot Password?</a><br>
-                        <a href="">Don't have an account?</a>
+                        <a class="text-decoration-none fw-semibold" href="">Forgot Password?</a><br>
+
+                        <div class="d-flex gap-2">
+                            <p class="text-muted">Don't have an account?</p><a href="{{url_for('signup')}}" class="fw-semibold text-decoration-none">Sign up</a>
+                        </div>
+
                     </div>
                     <div class="d-flex justify-content-end">
                         <button type="submit" class="btn btn-primary shadow-sm mt-4">Log in</button>
