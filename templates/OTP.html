@@ -19,12 +19,15 @@
                 
                 <form action="/OTP" method="POST" novalidate>
                                 
-                        <div class="form-floating mt-3">
-                            <input type="text" inputmode="numeric" maxlength="6" class="shadow-sm form-control" id="otp" name="OTP" placeholder="" required>
-                            <label for="OTP">Enter 6-digit code</label>
-                        </div>
+                    <div class="form-floating mt-3">
+                        <input type="text" inputmode="numeric" maxlength="6" class="shadow-sm form-control" id="otp" name="OTP" placeholder="" required>
+                        <label for="OTP">Enter 6-digit code</label>
+                    </div>
                     
-
+                    <div class="d-flex justify-content-center mt-3">
+                        <p class="text-danger">Tips: Check Outlook Junk if you can't find it.</p>
+                    </div>
+                    
                     <div class="d-flex justify-content-end">
                         <button type="submit" class="btn btn-primary shadow-sm mt-4">Submit</button>
                     </div>

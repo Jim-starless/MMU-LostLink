@@ -5,7 +5,7 @@ import sqlite3, os, re, random, smtplib
 
 app = Flask(__name__)
 currentdirectory = os.path.dirname(os.path.abspath(__file__))
-
+app.secret_key = "VffM8JTkic"
 #---Variables---
 email_pattern = re.compile(r"^[a-zA-Z.]+@(student\.)?mmu\.edu\.my$")
 username_pattern = re.compile(r"^[a-zA-Z0-9_]+$")
@@ -33,14 +33,14 @@ def init_database():
         )
     """)
 
-def OTP():
+def gen_OTP():
     OTP = ""
     for i in range(6):
         OTP += str(random.randint(0,9))
     return OTP
 
 def send_OTP(OTP,email):
-    server = smtplib.STMP('smtp.gmail.com', 587)
+    server = smtplib.SMTP('smtp.gmail.com', 587)
     server.starttls()
 
     server.login("mmulostlink@gmail.com", "ypdy qhxr zxnl uvuy")
@@ -48,7 +48,8 @@ def send_OTP(OTP,email):
     msg["Subject"] = "Your MMU LostLink Verification Code"
     msg["From"] = "MMU LostLink <mmulostlink@gmail.com>"
     msg["To"] = email
-    msg.set_content(f"Your verification code is: {OTP}\n\nThis code expires in 5 minutes.")
+    msg['Reply-To'] = 'noreply@gmail.com'
+    msg.set_content(f"Your verification code is: {OTP}\n\nThis code expires in 5 minutes.\n\nIgnore this message if you didn't request this.")
     server.send_message(msg)
 
 #HOMEPAGE ROUTE
@@ -126,7 +127,7 @@ def signup():
         finally:
             connection.close()
         
-        return redirect(url_for("OTP"))
+        return redirect(url_for("login"))
 
 @app.route("/login",methods=["POST","GET"])
 def login():
@@ -157,7 +158,7 @@ def login():
         if user:
             if check_password_hash(user[3], input_password):
                 email = user[2]
-                OTP = OTP()
+                OTP = gen_OTP()
                 session['OTP_code'] = OTP
                 send_OTP(OTP, email)
             else:
@@ -168,16 +169,16 @@ def login():
         if errors:
             return render_template("login.html", errors=errors, user_input=request.form)
         
-    return redirect(url_for("OTP"))
+    return redirect(url_for("enterOTP"))
 
 @app.route("/OTP",methods=["POST","GET"])  
 def enterOTP():
     if request.method == "GET":
         OTP = session.get("OTP_code")
-        #prevents users to enter OTP for no reason
-        if 'OTP' not in session:
+        #prevents users to enter enterOTP for no reason
+        if "OTP_code" not in session:
             return redirect(url_for("home"))
-        
+        session.pop("OTP_code", None)
         return render_template("OTP.html")
 
 if __name__ == "__main__":
