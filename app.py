@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from email.message import EmailMessage
-import sqlite3, os, re, random, smtplib
+import sqlite3, os, re, random, smtplib, time
 
 app = Flask(__name__)
 currentdirectory = os.path.dirname(os.path.abspath(__file__))
@@ -160,6 +160,7 @@ def login():
                 email = user[2]
                 OTP = gen_OTP()
                 session['OTP_code'] = OTP
+                session['otp_timelimit'] = time.time()
                 send_OTP(OTP, email)
             else:
                 errors["Password"] = "Incorrect password."
@@ -173,16 +174,37 @@ def login():
 
 @app.route("/OTP",methods=["POST","GET"])  
 def enterOTP():
+    errors = {}
     if request.method == "GET":
         OTP = session.get("OTP_code")
+
         #prevents users to enter enterOTP for no reason
         if "OTP_code" not in session:
             return redirect(url_for("home"))
         session.pop("OTP_code", None)
-        return render_template("OTP.html")
+
+        return render_template("OTP.html", errors=errors)
 
     if request.method == "POST":
-        pass
+        input_otp = request.form.get("OTP")
+        time_limit = session.get("otp_timelimit")
+
+        if time.time() - time_limit > 300:
+            session.pop("OTP_code", None)
+            session.pop("otp_timelimit", None)
+            errors["otp"] = "Your verification code has expired. Please request a new one."
+            return render_template("OTP.html", errors=errors)
+
+        if not input_otp:
+            errors["otp"] = "Please enter your verification code."
+        elif 'OTP_code' in session and session['OTP_code'] == input_otp:
+            session.pop("OTP_code", None)
+            return "success verification" #user get send to dashboard or homepage idk yet
+        else:
+            errors["otp"] = "Wrong verification code."
+
+        if errors:
+            return render_template("OTP.html", errors=errors)
 
 if __name__ == "__main__":
     app.run(debug=True)
