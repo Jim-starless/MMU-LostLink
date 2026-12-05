@@ -49,7 +49,7 @@ def send_OTP(OTP,email):
     msg["From"] = "MMU LostLink <mmulostlink@gmail.com>"
     msg["To"] = email
     msg['Reply-To'] = 'noreply@gmail.com'
-    msg.set_content(f"Your verification code is: {OTP}\n\nThis code expires in 5 minutes.\n\nIgnore this message if you didn't request this.")
+    msg.set_content(f"Your verification code is: {OTP}\n\nThis code expires in 5 minutes.\n(Ignore this message if you didn't request this.)")
     server.send_message(msg)
 
 #HOMEPAGE ROUTE
@@ -180,6 +180,9 @@ def enterOTP():
             return redirect(url_for("home"))
         session.pop("OTP_code", None)
         return render_template("OTP.html")
+
+    if request.method == "POST":
+        pass
 
 if __name__ == "__main__":
     app.run(debug=True)
