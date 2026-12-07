@@ -190,7 +190,10 @@ def enterOTP():
         input_otp = request.form.get("OTP")
         time_limit = session.get("otp_timelimit")
 
-        if time.time() - time_limit > 300:
+        if time_limit is None or OTP is None:
+            errors["otp"] = "No active verification code found. Please request a new one."
+
+        elif time.time() - time_limit > 300:
             session.pop("OTP_code", None)
             session.pop("otp_timelimit", None)
             errors["otp"] = "Your verification code has expired. Please request a new one."
@@ -198,6 +201,7 @@ def enterOTP():
 
         if not input_otp:
             errors["otp"] = "Please enter your verification code."
+            
         elif session["OTP_code"] == input_otp:
             session.pop("OTP_code", None)
             session.pop("otp_timelimit")
