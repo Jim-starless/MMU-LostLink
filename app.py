@@ -180,7 +180,7 @@ def enterOTP():
     resend_msg = session.pop("resend_msg", None)
     if resend_msg:
         errors["resend"] = resend_msg
-        
+
     if request.method == "GET":
 
         #prevents users to enter enterOTP for no reason
@@ -217,17 +217,17 @@ def enterOTP():
 @app.route("/resend",methods=["POST"])
 def resendcode():
     errors = {}
-    time_limit = session.get("otp_timelimit")
-
-    if time_limit == None or time.time() - time_limit >= 300:
+    time_before = session["otp_timelimit"]
+    
+    if time.time() - time_before >= 60:
         session["otp_timelimit"] = time.time()
         OTP = gen_OTP()
         session["OTP_code"] = OTP
         #send_OTP(OTP, email)
         print(OTP)
     else:
-        leftover_time = time.time() - time_limit
-        session["resend_msg"] = f"Please wait for another {round(300-leftover_time)} seconds."
+        leftover_time = 60 - (time.time() - time_before)
+        session["resend_msg"] = f"Please wait for another {round(leftover_time)} seconds."
 
     return redirect(url_for("enterOTP"))
 
