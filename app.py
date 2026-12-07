@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from email.message import EmailMessage
-import sqlite3, os, re, random, smtplib, time
+import sqlite3, os, re, random, smtplib, time, math, threading
 
 app = Flask(__name__)
 currentdirectory = os.path.dirname(os.path.abspath(__file__))
@@ -157,12 +157,14 @@ def login():
         connection.close()
         if user:
             if check_password_hash(user[3], input_password):
+
                 email = user[2]
+                session["user_email"] = email
                 OTP = gen_OTP()
                 session["OTP_code"] = OTP
                 session["otp_timelimit"] = time.time()
-                #send_OTP(OTP, email)
-                print(OTP)
+                send_OTP(OTP, email)
+    
             else:
                 errors["Password"] = "Incorrect password."
         else:
@@ -217,21 +219,19 @@ def enterOTP():
 @app.route("/resend",methods=["POST"])
 def resendcode():
     errors = {}
+    email = session["user_email"]
     time_before = session["otp_timelimit"]
-    
+
     if time.time() - time_before >= 60:
         session["otp_timelimit"] = time.time()
         OTP = gen_OTP()
         session["OTP_code"] = OTP
-        #send_OTP(OTP, email)
-        print(OTP)
+        send_OTP(OTP, email)
     else:
         leftover_time = 60 - (time.time() - time_before)
-        session["resend_msg"] = f"Please wait for another {round(leftover_time)} seconds."
+        session["resend_msg"] = math.ceil(leftover_time)
 
     return redirect(url_for("enterOTP"))
-
-    
 
 if __name__ == "__main__":
     app.run(debug=True)
