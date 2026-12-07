@@ -48,7 +48,7 @@ def send_OTP(OTP,email):
     msg["Subject"] = "Your MMU LostLink Verification Code"
     msg["From"] = "MMU LostLink <mmulostlink@gmail.com>"
     msg["To"] = email
-    msg['Reply-To'] = 'noreply@gmail.com'
+    msg["Reply-To"] = "noreply@gmail.com"
     msg.set_content(f"Your verification code is: {OTP}\n\nThis code expires in 5 minutes.\n(Ignore this message if you didn't request this.)")
     server.send_message(msg)
 
@@ -159,9 +159,11 @@ def login():
             if check_password_hash(user[3], input_password):
                 email = user[2]
                 OTP = gen_OTP()
-                session['OTP_code'] = OTP
-                session['otp_timelimit'] = time.time()
-                send_OTP(OTP, email)
+                session["OTP_code"] = OTP
+                print(OTP)
+                print(session["OTP_code"])
+                session["otp_timelimit"] = time.time()
+                #send_OTP(OTP, email)
             else:
                 errors["Password"] = "Incorrect password."
         else:
@@ -181,7 +183,6 @@ def enterOTP():
         #prevents users to enter enterOTP for no reason
         if "OTP_code" not in session:
             return redirect(url_for("home"))
-        session.pop("OTP_code", None)
 
         return render_template("OTP.html", errors=errors)
 
@@ -197,8 +198,9 @@ def enterOTP():
 
         if not input_otp:
             errors["otp"] = "Please enter your verification code."
-        elif 'OTP_code' in session and session['OTP_code'] == input_otp:
+        elif session["OTP_code"] == input_otp:
             session.pop("OTP_code", None)
+            session.pop("otp_timelimit")
             return "success verification" #user get send to dashboard or homepage idk yet
         else:
             errors["otp"] = "Wrong verification code."
