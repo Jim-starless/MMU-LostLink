@@ -49,7 +49,7 @@ def send_OTP(OTP,email):
     msg["From"] = "MMU LostLink <mmulostlink@gmail.com>"
     msg["To"] = email
     msg["Reply-To"] = "noreply@gmail.com"
-    msg.set_content(f"Your verification code is: {OTP}\n\nThis code expires in 5 minutes.\n(Ignore this message if you didn't request this.)")
+    msg.set_content(f"Your verification code is: {OTP}\n\nThis code expires in 5 minutes.\n\n\n(Ignore this message if you didn't request this.)")
     server.send_message(msg)
 
 #HOMEPAGE ROUTE
@@ -160,10 +160,9 @@ def login():
                 email = user[2]
                 OTP = gen_OTP()
                 session["OTP_code"] = OTP
-                print(OTP)
-                print(session["OTP_code"])
                 session["otp_timelimit"] = time.time()
                 #send_OTP(OTP, email)
+                print(OTP)
             else:
                 errors["Password"] = "Incorrect password."
         else:
@@ -177,8 +176,12 @@ def login():
 @app.route("/OTP",methods=["POST","GET"])  
 def enterOTP():
     errors = {}
+    OTP = session.get("OTP_code")
+    resend_msg = session.pop("resend_msg", None)
+    if resend_msg:
+        errors["resend"] = resend_msg
+        
     if request.method == "GET":
-        OTP = session.get("OTP_code")
 
         #prevents users to enter enterOTP for no reason
         if "OTP_code" not in session:
@@ -191,17 +194,16 @@ def enterOTP():
         time_limit = session.get("otp_timelimit")
 
         if time_limit is None or OTP is None:
-            errors["otp"] = "No active verification code found. Please request a new one."
+            errors["otp"] = "Your verification code has expired. Please request a new one."
 
         elif time.time() - time_limit > 300:
             session.pop("OTP_code", None)
             session.pop("otp_timelimit", None)
             errors["otp"] = "Your verification code has expired. Please request a new one."
-            return render_template("OTP.html", errors=errors)
 
-        if not input_otp:
+        elif not input_otp:
             errors["otp"] = "Please enter your verification code."
-            
+
         elif session["OTP_code"] == input_otp:
             session.pop("OTP_code", None)
             session.pop("otp_timelimit")
@@ -211,6 +213,25 @@ def enterOTP():
 
         if errors:
             return render_template("OTP.html", errors=errors)
+        
+@app.route("/resend",methods=["POST"])
+def resendcode():
+    errors = {}
+    time_limit = session.get("otp_timelimit")
+
+    if time_limit == None or time.time() - time_limit >= 300:
+        session["otp_timelimit"] = time.time()
+        OTP = gen_OTP()
+        session["OTP_code"] = OTP
+        #send_OTP(OTP, email)
+        print(OTP)
+    else:
+        leftover_time = time.time() - time_limit
+        session["resend_msg"] = f"Please wait for another {round(300-leftover_time)} seconds."
+
+    return redirect(url_for("enterOTP"))
+
+    
 
 if __name__ == "__main__":
     app.run(debug=True)
