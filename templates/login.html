@@ -65,6 +65,7 @@
             //Submit button works once only so prevent sending/spamming multiple emails
             document.getElementById("login_form").addEventListener("submit", function() {
                 document.getElementById("btn_login").disabled = true;
+                btn_login.innerText = "Wait...";
             });
         </script>
 

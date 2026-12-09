@@ -12,6 +12,7 @@ username_pattern = re.compile(r"^[a-zA-Z0-9_]+$")
 #backend to prevent spamming code emails
 resend_lock = threading.Lock()
 lastcode_sent = {}
+otp_tries = {}
 
 #---Put all functions here---
 #Check email function, is not None is so that return is boolean
@@ -32,7 +33,8 @@ def init_database():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT NOT NULL UNIQUE,
             email TEXT NOT NULL UNIQUE,
-            password TEXT NOT NULL
+            password TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT "user"
         )
     """)
 #generate otp code
@@ -168,6 +170,7 @@ def login():
                 session["otp_timelimit"] = time.time()
                 lastcode_sent[email] = time.time()
                 send_OTP(OTP, email)
+                otp_tries[email] = 0
     
             else:
                 errors["Password"] = "Incorrect password."
@@ -183,6 +186,7 @@ def login():
 def enterOTP():
     errors = {}
     OTP = session.get("OTP_code")
+    email = session.get("user_email")
     resend_msg = session.pop("resend_msg", None)
     if resend_msg:
         errors["resend"] = resend_msg
@@ -199,7 +203,11 @@ def enterOTP():
         input_otp = request.form.get("OTP")
         time_limit = session.get("otp_timelimit")
 
-        if time_limit is None or OTP is None:
+        if otp_tries[email] > 5:
+            session.pop("OTP_code", "None")
+            errors["otp"] = "Too many attempts, please resend a new code."
+
+        elif time_limit is None or OTP is None:
             errors["otp"] = "Your verification code has expired. Please request a new one."
 
         elif time.time() - time_limit > 300:
@@ -216,6 +224,7 @@ def enterOTP():
             session.pop("user_email", None)
             return "success verification" #user get send to dashboard or homepage idk yet
         else:
+            otp_tries[email] += 1
             errors["otp"] = "Wrong verification code."
 
         if errors:
@@ -234,6 +243,7 @@ def resendcode():
             OTP = gen_OTP()
             session["OTP_code"] = OTP
             send_OTP(OTP, email)
+            otp_tries[email] = 0
         else:
             leftover_time = 60 - (time.time() - time_before)
             session["resend_msg"] = math.ceil(leftover_time)
