@@ -9,6 +9,9 @@ app.secret_key = "VffM8JTkic"
 #---Variables---
 email_pattern = re.compile(r"^[a-zA-Z.]+@(student\.)?mmu\.edu\.my$")
 username_pattern = re.compile(r"^[a-zA-Z0-9_]+$")
+#backend to prevent spamming code emails
+resend_lock = threading.Lock()
+lastcode_sent = {}
 
 #---Put all functions here---
 #Check email function, is not None is so that return is boolean
@@ -32,13 +35,13 @@ def init_database():
             password TEXT NOT NULL
         )
     """)
-
+#generate otp code
 def gen_OTP():
     OTP = ""
     for i in range(6):
         OTP += str(random.randint(0,9))
     return OTP
-
+#send code by email
 def send_OTP(OTP,email):
     server = smtplib.SMTP('smtp.gmail.com', 587)
     server.starttls()
@@ -163,6 +166,7 @@ def login():
                 OTP = gen_OTP()
                 session["OTP_code"] = OTP
                 session["otp_timelimit"] = time.time()
+                lastcode_sent[email] = time.time()
                 send_OTP(OTP, email)
     
             else:
@@ -186,8 +190,8 @@ def enterOTP():
     if request.method == "GET":
 
         #prevents users to enter enterOTP for no reason
-        if "OTP_code" not in session:
-            return redirect(url_for("home"))
+        if "user_email" not in session:
+            return redirect(url_for("login"))
 
         return render_template("OTP.html", errors=errors)
 
@@ -199,7 +203,7 @@ def enterOTP():
             errors["otp"] = "Your verification code has expired. Please request a new one."
 
         elif time.time() - time_limit > 300:
-            session.pop("OTP_code", None)
+            session.pop("OTP_code", "None")
             session.pop("otp_timelimit", None)
             errors["otp"] = "Your verification code has expired. Please request a new one."
 
@@ -208,7 +212,8 @@ def enterOTP():
 
         elif session["OTP_code"] == input_otp:
             session.pop("OTP_code", None)
-            session.pop("otp_timelimit")
+            session.pop("otp_timelimit", None)
+            session.pop("user_email", None)
             return "success verification" #user get send to dashboard or homepage idk yet
         else:
             errors["otp"] = "Wrong verification code."
@@ -220,18 +225,21 @@ def enterOTP():
 def resendcode():
     errors = {}
     email = session["user_email"]
-    time_before = session["otp_timelimit"]
+    time_before = lastcode_sent.get(email, 0)
 
-    if time.time() - time_before >= 60:
-        session["otp_timelimit"] = time.time()
-        OTP = gen_OTP()
-        session["OTP_code"] = OTP
-        send_OTP(OTP, email)
-    else:
-        leftover_time = 60 - (time.time() - time_before)
-        session["resend_msg"] = math.ceil(leftover_time)
-
-    return redirect(url_for("enterOTP"))
+    with resend_lock:
+        if time.time() - time_before >= 60:
+            session["otp_timelimit"] = time.time()
+            lastcode_sent[email] = time.time()
+            OTP = gen_OTP()
+            session["OTP_code"] = OTP
+            send_OTP(OTP, email)
+        else:
+            leftover_time = 60 - (time.time() - time_before)
+            session["resend_msg"] = math.ceil(leftover_time)
+        
+        
+        return redirect(url_for("enterOTP"))
 
 if __name__ == "__main__":
     app.run(debug=True)
