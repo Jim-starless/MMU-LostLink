@@ -203,7 +203,7 @@ def enterOTP():
         input_otp = request.form.get("OTP")
         time_limit = session.get("otp_timelimit")
 
-        if otp_tries[email] > 5:
+        if otp_tries.get(email, 0) > 5:
             session.pop("OTP_code", "None")
             errors["otp"] = "Too many attempts, please resend a new code."
 
@@ -224,7 +224,7 @@ def enterOTP():
             session.pop("user_email", None)
             return "success verification" #user get send to dashboard or homepage idk yet
         else:
-            otp_tries[email] += 1
+            otp_tries[email] = otp_tries.get(email, 0) + 1
             errors["otp"] = "Wrong verification code."
 
         if errors:
@@ -251,5 +251,8 @@ def resendcode():
         
         return redirect(url_for("enterOTP"))
 
+@app.route("/forgot",methods=["POST", "GET"])
+def forgot():
+    pass
 if __name__ == "__main__":
     app.run(debug=True)
