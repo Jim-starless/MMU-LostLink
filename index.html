@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MMU LostLink+ | Lost & Found Portal</title>
+
+    <!-- Connect CSS stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <header class="navbar">
+        <div class="container nav-container">
+
+            <a href="index.html" class="logo">
+                <span class="logo-icon">L+</span>
+                <span>MMU LostLink<span class="red">+</span></span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="index.html" class="active">Home</a>
+                <a href="#browse">Browse Items</a>
+                <a href="#how-it-works">How It Works</a>
+            </nav>
+
+            <div class="nav-buttons">
+                <a href="login.html" class="login-btn">Log In</a>
+                <a href="register.html" class="signup-btn">Sign Up</a>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <main>
+
+        <section class="hero">
+            <div class="container hero-container">
+
+                <div class="hero-content">
+
+                    <span class="eyebrow">
+                        MMU CAMPUS LOST & FOUND
+                    </span>
+
+                    <h1>
+                        Lost Something?
+                        <span>Let's Find It.</span>
+                    </h1>
+
+                    <p>
+                        Misplaced something on campus?
+                        MMU LostLink+ helps students report,
+                        search and reconnect with their
+                        lost belongings easily.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a href="login.html" class="primary-btn">
+                            Report Lost Item
+                        </a>
+
+                        <a href="#browse" class="secondary-btn">
+                            Browse Found Items
+                        </a>
+                    </div>
+
+                    <div class="hero-note">
+                        <span class="note-dot"></span>
+                        A smarter way to reconnect with your belongings.
+                    </div>
+
+                </div>
+
+
+                <!-- HERO VISUAL -->
+                <div class="hero-visual">
+
+                    <div class="visual-circle"></div>
+
+                    <div class="floating-card card-top">
+                        <span class="item-icon">🎒</span>
+                        <div>
+                            <strong>Lost Backpack</strong>
+                            <small>Library · Reported recently</small>
+                        </div>
+                    </div>
+
+                    <div class="main-visual-card">
+                        <div class="visual-icon">🔍</div>
+                        <h3>Find what you've lost.</h3>
+                        <p>
+                            Your campus community
+                            is here to help.
+                        </p>
+
+                        <div class="visual-progress">
+                            <span></span>
+                        </div>
+
+                        <small>Connecting people with their belongings</small>
+                    </div>
+
+                    <div class="floating-card card-bottom">
+                        <span class="item-icon">📱</span>
+                        <div>
+                            <strong>Found Phone</strong>
+                            <small>Student Centre · Recently found</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- SEARCH SECTION -->
+        <section class="search-section">
+            <div class="container search-container">
+
+                <div class="search-heading">
+                    <h2>Looking for something?</h2>
+                    <p>Search through items reported by MMU students.</p>
+                </div>
+
+                <form class="search-box" action="#browse" method="get">
+
+                    <span class="search-icon">🔎</span>
+
+                    <input
+                        type="search"
+                        name="search"
+                        placeholder="Search for an item, e.g. wallet, phone, laptop..."
+                    >
+
+                    <button type="submit">Search</button>
+
+                </form>
+
+            </div>
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+        <section class="actions-section">
+            <div class="container">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">GET STARTED</span>
+                        <h2>How can we help you?</h2>
+                    </div>
+                </div>
+
+                <div class="action-grid">
+
+                    <div class="action-card">
+                        <div class="action-icon lost-icon">📢</div>
+                        <h3>I've Lost Something</h3>
+                        <p>
+                            Report your missing belongings
+                            and let the MMU community help.
+                        </p>
+                        <a href="login.html">Report Lost Item →</a>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="action-icon found-icon">🤝</div>
+                        <h3>I've Found Something</h3>
+                        <p>
+                            Help someone recover their
+                            belongings by reporting a found item.
+                        </p>
+                        <a href="login.html">Report Found Item →</a>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- RECENT ITEMS -->
+        <section class="items-section" id="browse">
+            <div class="container">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">CAMPUS UPDATES</span>
+                        <h2>Recently Reported Items</h2>
+                        <p>Take a look at some recently reported belongings.</p>
+                    </div>
+
+                    <a href="login.html" class="view-all">
+                        View All Items →
+                    </a>
+                </div>
+
+                <div class="items-grid">
+
+                    <div class="item-card">
+                        <div class="item-image">
+                            🎒
+                            <span class="status lost-status">Lost</span>
+                        </div>
+                        <div class="item-info">
+                            <small>PERSONAL BELONGINGS</small>
+                            <h3>Black Backpack</h3>
+                            <p>📍 Library</p>
+                            <span class="item-date">Sample listing</span>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-image">
+                            📱
+                            <span class="status found-status">Found</span>
+                        </div>
+                        <div class="item-info">
+                            <small>ELECTRONICS</small>
+                            <h3>Mobile Phone</h3>
+                            <p>📍 Student Centre</p>
+                            <span class="item-date">Sample listing</span>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div class="item-image">
+                            👛
+                            <span class="status lost-status">Lost</span>
+                        </div>
+                        <div class="item-info">
+                            <small>PERSONAL BELONGINGS</small>
+                            <h3>Brown Wallet</h3>
+                            <p>📍 Cafeteria</p>
+                            <span class="item-date">Sample listing</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section class="how-section" id="how-it-works">
+            <div class="container">
+
+                <div class="section-heading centered">
+                    <span class="eyebrow">SIMPLE AND CONVENIENT</span>
+                    <h2>How MMU LostLink+ Works</h2>
+                    <p>Three simple steps to reconnect with your belongings.</p>
+                </div>
+
+                <div class="steps-grid">
+
+                    <div class="step-card">
+                        <span class="step-number">01</span>
+                        <h3>Report</h3>
+                        <p>Submit details about your lost or found item.</p>
+                    </div>
+
+                    <div class="step-card">
+                        <span class="step-number">02</span>
+                        <h3>Search</h3>
+                        <p>Browse reported items and identify possible matches.</p>
+                    </div>
+
+                    <div class="step-card">
+                        <span class="step-number">03</span>
+                        <h3>Reconnect</h3>
+                        <p>Follow the claim process to recover your belongings.</p>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container footer-container">
+
+            <div>
+                <a href="index.html" class="logo footer-logo">
+                    <span class="logo-icon">L+</span>
+                    <span>MMU LostLink<span class="red">+</span></span>
+                </a>
+
+                <p>
+                    Helping the MMU community
+                    reconnect with lost belongings.
+                </p>
+            </div>
+
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="#browse">Browse Items</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="login.html">Login</a>
+            </div>
+
+        </div>
+
+        <div class="container copyright">
+            <p>© 2026 MMU LostLink+. Student Project.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
