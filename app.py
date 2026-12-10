@@ -162,7 +162,7 @@ def login():
         connection.close()
         if user:
             if check_password_hash(user[3], input_password):
-
+                session["otp_purpose"] = "login"
                 email = user[2]
                 session["user_email"] = email
                 OTP = gen_OTP()
@@ -190,13 +190,11 @@ def enterOTP():
     resend_msg = session.pop("resend_msg", None)
     if resend_msg:
         errors["resend"] = resend_msg
-
+    #prevents users to enter enterOTP for no reason
+    if "user_email" not in session:
+        return redirect(url_for("login"))
+        
     if request.method == "GET":
-
-        #prevents users to enter enterOTP for no reason
-        if "user_email" not in session:
-            return redirect(url_for("login"))
-
         return render_template("OTP.html", errors=errors)
 
     if request.method == "POST":
@@ -219,17 +217,26 @@ def enterOTP():
             errors["otp"] = "Please enter your verification code."
 
         elif session["OTP_code"] == input_otp:
-            session.pop("OTP_code", None)
-            session.pop("otp_timelimit", None)
-            session.pop("user_email", None)
-            return "success verification" #user get send to dashboard or homepage idk yet
+            purpose = session.get("otp_purpose")
         else:
             otp_tries[email] = otp_tries.get(email, 0) + 1
             errors["otp"] = "Wrong verification code."
 
         if errors:
             return render_template("OTP.html", errors=errors)
-        
+
+        if purpose == "login":
+            session.pop("OTP_code", None)
+            session.pop("otp_timelimit", None)
+            session.pop("user_email", None)
+            return "success login"
+
+        if purpose == "reset":
+            session.pop("OTP_code", None)
+            session.pop("otp_timelimit", None)
+            session["otp_verified"] = True
+            return redirect(url_for("new_pass"))
+    
 @app.route("/resend",methods=["POST"])
 def resendcode():
     errors = {}
@@ -253,6 +260,41 @@ def resendcode():
 
 @app.route("/forgot",methods=["POST", "GET"])
 def forgot():
-    pass
+    errors = {}
+    if request.method == "GET":
+        return render_template("forgot.html", errors=errors)
+    
+    if request.method == "POST":
+        Email = request.form.get("Email")
+        session["user_email"] = Email
+
+        if not Email:
+            errors["Email"] = "Email is required."
+        elif verify_email(Email) == False:
+            errors["Email"] = "Invalid email."
+        
+        if errors:
+            return render_template("forgot.html", errors=errors)
+
+        session["otp_purpose"] = "reset"
+        OTP = gen_OTP()
+        session["OTP_code"] = OTP
+        session["otp_timelimit"] = time.time()
+        lastcode_sent[Email] = time.time()
+        send_OTP(OTP, Email)
+        otp_tries[Email] = 0
+
+        return redirect(url_for("enterOTP"))
+
+@app.route("/new",methods=["POST", "GET"])
+def new_pass():
+    errors = {}
+    if "user_email" not in session or session.get("otp_purpose") != "reset" or session.get("otp_verified") != True:
+        return redirect(url_for("home"))
+    if request.method == "GET":
+        return render_template("new_pass.html", errors=errors)
+    
+
+
 if __name__ == "__main__":
     app.run(debug=True)

@@ -19,37 +19,40 @@
                 
                 <form action="/signup" method="POST" novalidate>
                 
-                        <div class= "form-floating">
-                            <input type="text" class="shadow-sm form-control" value="{{user_input.get('Username', '')}}" id="username" name="Username" placeholder="" required>
-                            <label for="username">Enter Username</label>
-                        </div>
-                            {% if errors.Username %}
-                            <p class="text-danger ms-1">{{errors.Username}}</p>
-                            {% endif %}
-                        <div class= "form-floating mt-3">
-                            <input type="email" class="shadow-sm form-control" value="{{user_input.get('Email', '')}}" id="email" name="Email" placeholder="">
-                            <label for="email">Enter Email</label>
-                        </div>
-                            {% if errors.Email %}
-                            <p class="text-danger ms-1">{{errors.Email}}</p>
-                            {% endif %}
-                        <div class= "form-floating mt-3">
-                            <input type="password" class="shadow-sm form-control" id="password" name="Password" placeholder="">
-                            <label for="password">Create password</label>
-                            <button type="button" id="toggle_password" class="btn btn-lg position-absolute h-100 end-0 top-0 d-flex align-items-center">
-                                <span class="material-symbols-outlined">visibility</span>
-                            </button>
-                        </div>
-                        {% if errors.Password %}
-                            <p class="text-danger ms-1">{{errors.Password}}</p>
+                    <div class= "form-floating">
+                        <input type="text" class="shadow-sm form-control" value="{{user_input.get('Username', '')}}" id="username" name="Username" placeholder="" required>
+                        <label for="username">Enter Username</label>
+                    </div>
+                        {% if errors.Username %}
+                        <p class="text-danger ms-1">{{errors.Username}}</p>
                         {% endif %}
-                        <div class= "form-floating mt-3">
-                            <input type="password" class="shadow-sm form-control" id="cpassword" name="cPassword" placeholder="">
-                            <label for="cpassword">Confirm password</label>
-                        </div>
-                            {% if errors.cPassword %}
-                            <p class="text-danger ms-1">{{errors.cPassword}}</p>
-                            {% endif %}
+
+                    <div class= "form-floating mt-3">
+                        <input type="email" class="shadow-sm form-control" value="{{user_input.get('Email', '')}}" id="email" name="Email" placeholder="">
+                        <label for="email">Enter Email</label>
+                    </div>
+                        {% if errors.Email %}
+                        <p class="text-danger ms-1">{{errors.Email}}</p>
+                        {% endif %}
+
+                    <div class= "form-floating mt-3">
+                        <input type="password" class="shadow-sm form-control" id="password" name="Password" placeholder="">
+                        <label for="password">Create password</label>
+                        <button type="button" id="toggle_password" class="btn btn-lg position-absolute h-100 end-0 top-0 d-flex align-items-center">
+                            <span class="material-symbols-outlined">visibility</span>
+                        </button>
+                    </div>
+                    {% if errors.Password %}
+                        <p class="text-danger ms-1">{{errors.Password}}</p>
+                    {% endif %}
+                    
+                    <div class= "form-floating mt-3">
+                        <input type="password" class="shadow-sm form-control" id="cpassword" name="cPassword" placeholder="">
+                        <label for="cpassword">Confirm password</label>
+                    </div>
+                        {% if errors.cPassword %}
+                        <p class="text-danger ms-1">{{errors.cPassword}}</p>
+                        {% endif %}
                 
                     <!-- href link is empty!!! -->
                     <div class="d-flex justify-content-center mt-4 gap-2">
