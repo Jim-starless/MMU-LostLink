@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 from email.message import EmailMessage
 import sqlite3, os, re, random, smtplib, time, math, threading
@@ -243,14 +243,18 @@ def resendcode():
     email = session["user_email"]
     time_before = lastcode_sent.get(email, 0)
 
+    connection = sqlite3.connect("database.db")
+    user = connection.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    connection.close()
     with resend_lock:
         if time.time() - time_before >= 60:
             session["otp_timelimit"] = time.time()
             lastcode_sent[email] = time.time()
-            OTP = gen_OTP()
-            session["OTP_code"] = OTP
-            send_OTP(OTP, email)
-            otp_tries[email] = 0
+            if user:
+                OTP = gen_OTP()
+                session["OTP_code"] = OTP
+                send_OTP(OTP, email)
+                otp_tries[email] = 0
         else:
             leftover_time = 60 - (time.time() - time_before)
             session["resend_msg"] = math.ceil(leftover_time)
@@ -275,25 +279,61 @@ def forgot():
         
         if errors:
             return render_template("forgot.html", errors=errors)
-
+        session["otp_verified"] = False
         session["otp_purpose"] = "reset"
-        OTP = gen_OTP()
-        session["OTP_code"] = OTP
-        session["otp_timelimit"] = time.time()
-        lastcode_sent[Email] = time.time()
-        send_OTP(OTP, Email)
-        otp_tries[Email] = 0
+
+        connection = sqlite3.connect("database.db")
+        user = connection.execute("SELECT * FROM users WHERE email = ?", (Email,)).fetchone()
+        connection.close()
+        if user:
+            OTP = gen_OTP()
+            session["OTP_code"] = OTP
+            session["otp_timelimit"] = time.time()
+            lastcode_sent[Email] = time.time()
+            send_OTP(OTP, Email)
+            otp_tries[Email] = 0
 
         return redirect(url_for("enterOTP"))
 
 @app.route("/new",methods=["POST", "GET"])
 def new_pass():
     errors = {}
-    if "user_email" not in session or session.get("otp_purpose") != "reset" or session.get("otp_verified") != True:
+    email = session["user_email"]
+    connection = sqlite3.connect("database.db")
+    user = connection.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    connection.close()
+
+    if "user_email" not in session or session.get("otp_purpose") != "reset" or session.get("otp_verified") != True or not user:
         return redirect(url_for("home"))
+
+    
     if request.method == "GET":
         return render_template("new_pass.html", errors=errors)
+    if request.method == "POST":
+        Password = request.form.get("Password")
+        cPassword = request.form.get("cPassword")
+
+        if not Password:
+            errors["Password"] = "Password is required."
+        elif len(Password) < 8:
+            errors["Password"] = "Password must be at least 8 characters"
     
+        if not cPassword:
+            errors["cPassword"] = "Please confirm your password."
+        elif Password != cPassword:
+            errors["cPassword"] = "Password is incorrect."
+
+        if errors:
+            return render_template("new_pass.html", errors=errors)
+
+        hashed = generate_password_hash(Password)
+        with sqlite3.connect("database.db") as connection:
+            connection.execute("UPDATE users SET password = ? WHERE email = ?",(hashed, email),)
+            session.pop("user_email", None)
+            session.pop("otp_purpose", None)
+            session.pop("otp_verified", None)
+            flash("Successfully created a new password.")
+        return redirect(url_for("login"))
 
 
 if __name__ == "__main__":
