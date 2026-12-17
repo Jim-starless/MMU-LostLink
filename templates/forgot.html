@@ -9,19 +9,24 @@
         <link href="/static/style.css" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     </head>
-    <body>
+    <body class="bg-light">
 
         <div class="container d-flex flex-column align-items-center justify-content-center py-5 min-vh-100">
         
-            <div class="signup border rounded-4 shadow-sm d-flex flex-column align-items-center justify-content-center p-5">
-                <div class="h1 text-center mt-4 mb-3">MMU LostLink</div>
-                <div class=" fw-light h4 text-center mt-5 mb-4">Forgot Password?</div>
+            <div class="signup border rounded-4 bg-white shadow-sm d-flex flex-column align-items-center justify-content-center p-5">
+                <div class="text-center mt-4 mb-3">
+                    <a class="text-decoration-none h1" href="{{url_for('home')}}">
+                        <span class="text-primary">MMU</span> <span class="text-danger">LostLink</span>
+                    </a>
+                    <div class=" fw-semibold h4 text-center mt-5 mb-4">Forgot Your Password?</div>
+                    <p class="text-muted mb-0 px-1">Enter your MMU email and we'll send you a 6-digit code to reset it.</p>
+                </div>
                 
                 <form action="/forgot" id="forgot_form" method="POST" novalidate>
                                 
                     <div class="form-floating mt-3">
-                        <input type="email" class="shadow-sm form-control" id="email" name="Email" placeholder="">
-                        <label for="OTP">Enter your MMU email</label>
+                        <input type="email" class="form-control" id="email" name="Email" placeholder="">
+                        <label for="Email">Enter your MMU email</label>
                     </div>
                         {% if errors.Email %}
                             <p class="text-danger ms-1">{{errors.Email}}</p>
@@ -31,11 +36,15 @@
                             <p class="alert alert-warning small"><strong>Note: </strong>If an account exists with that email, we will send a 6-digit verification code to it.</p>
                         </div>    
 
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" id="btn_submit" class="btn btn-primary shadow-sm mt-4">Submit</button>
+                        <div class="mt-3">
+                            <button type="submit" id="btn_submit" class="btn btn-primary w-100 shadow-sm mt-3">Send Code</button>
+                        </div>
+                        <div class="text-center mt-4">
+                            <a href="{{ url_for('login') }}" class="text-decoration-none fw-semibold text-primary">&larr; Return to Login</a>
                         </div>
                 </form>
             </div>
+        </div>
         <script>
             document.getElementById("forgot_form").addEventListener("submit", function() {
                 document.getElementById("btn_submit").disabled = true;

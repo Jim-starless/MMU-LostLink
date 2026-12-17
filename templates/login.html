@@ -9,11 +9,11 @@
         <link href="/static/style.css" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     </head>
-    <body>
+    <body class="bg-light">
 
         <div class="container d-flex flex-column align-items-center justify-content-center py-5 min-vh-100">
             
-            <div class="signup border rounded-4 shadow-sm d-flex flex-column align-items-center justify-content-center p-5">
+            <div class="signup border rounded-4 bg-white shadow-sm d-flex flex-column align-items-center justify-content-center p-5">
                 {% with messages = get_flashed_messages(with_categories=True) %}
                   {% if messages %}
                     {% for category, message in messages %}
@@ -23,7 +23,11 @@
                     {% endfor %}
                   {% endif %}
                 {% endwith %}
-                <div class="h1 text-center mt-4 mb-3">MMU LostLink</div>
+                <div class="h1 text-center mt-4 mb-3">
+                    <a class="text-decoration-none" href="{{url_for('home')}}">
+                        <span class="text-primary">MMU</span> <span class="text-danger">LostLink</span>
+                    </a>
+                </div>
                 <div class=" fw-light h2 text-center mt-5 mb-4">Welcome back</div>
                 
                 <form action="/login" method="POST" id="login_form" novalidate>
@@ -45,21 +49,24 @@
                         {% if errors.Password %}
                             <p class="text-danger ms-1">{{errors.Password}}</p>
                         {% endif %}
-                    <!-- href link is empty!!! -->
-                    <div class="d-flex flex-column align-items-center justify-content-center mt-5">
-                        <a class="text-decoration-none fw-semibold" href="{{url_for('forgot')}}">Forgot Password?</a><br>
 
+                    <div class="text-end mt-2">
+                        <a class="text-decoration-none fw-semibold" href="{{url_for('forgot')}}">Forgot Password?</a><br>
+                    </div>
+                                        
+                    <div class="mt-3">
+                        <button type="submit" id="btn_login"class="btn btn-primary w-100 shadow-sm mt-4">Log in</button>
+                    </div>
+                    
+                    <div class="d-flex flex-column align-items-center justify-content-center mt-4">
                         <div class="d-flex gap-2">
                             <p class="text-muted">Don't have an account?</p><a href="{{url_for('signup')}}" class="fw-semibold text-decoration-none">Sign up</a>
                         </div>
-
-                    </div>
-                    <div class="d-flex justify-content-end">
-                        <button type="submit" id="btn_login"class="btn btn-primary shadow-sm mt-4">Log in</button>
                     </div>
                 </form>
             </div>
-
+        </div>
+        
         <script>
             const passwordInput = document.getElementById("password");
             const toggleBtn = document.getElementById("toggle_password");
