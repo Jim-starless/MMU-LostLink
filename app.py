@@ -103,7 +103,7 @@ def signup():
         if not cPassword:
             errors["cPassword"] = "Please confirm your password."
         elif Password != cPassword:
-            errors["cPassword"] = "Password is incorrect."
+            errors["cPassword"] = "Password do not match."
 
         if errors:
             return render_template("signup.html", errors=errors, user_input=request.form)
@@ -111,28 +111,24 @@ def signup():
         init_database()
 
         connection = sqlite3.connect("database.db")
+        user = connection.execute("SELECT * FROM users WHERE username = ? OR email = ?", (Username, Email)).fetchone()
+        connection.close()
 
-        try:
-            hashed = generate_password_hash(Password)
-            connection.execute(
-                "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
-                (Username, Email, hashed),
-            )
-            connection.commit()
-
-        except sqlite3.IntegrityError as error_message:
-
-            if "email" in str(error_message):
-                errors["Email"] = "This email is already registered."
-            if "username" in str(error_message):
-                errors["Username"] = "This username is already registered"
-
+        if user:
+            errors["Username"] = "Username or email is already registered"
             return render_template("signup.html", errors=errors, user_input=request.form)
-
-        finally:
-            connection.close()
-        
-        return redirect(url_for("login"))
+        session["otp_purpose"] = "signup"
+        OTP = gen_OTP()
+        session["OTP_code"] = OTP
+        session["otp_timelimit"] = time.time()
+        lastcode_sent[Email] = time.time()
+        send_OTP(OTP, Email)
+        otp_tries[Email] = 0
+        session["Username"] = Username
+        session["user_email"] = Email
+        session["Password"] = Password
+        session.modified = True
+        return redirect(url_for("enterOTP"))
 
 @app.route("/login",methods=["POST","GET"])
 def login():
@@ -188,6 +184,7 @@ def enterOTP():
     OTP = session.get("OTP_code")
     email = session.get("user_email")
     resend_msg = session.pop("resend_msg", None)
+    print(OTP)
     if resend_msg:
         errors["resend"] = resend_msg
     #prevents users to enter enterOTP for no reason
@@ -202,14 +199,14 @@ def enterOTP():
         time_limit = session.get("otp_timelimit")
 
         if otp_tries.get(email, 0) > 5:
-            session.pop("OTP_code", "None")
+            session.pop("OTP_code", None)
             errors["otp"] = "Too many attempts, please resend a new code."
 
         elif time_limit is None or OTP is None:
             errors["otp"] = "Your verification code has expired. Please request a new one."
 
         elif time.time() - time_limit > 300:
-            session.pop("OTP_code", "None")
+            session.pop("OTP_code", None)
             session.pop("otp_timelimit", None)
             errors["otp"] = "Your verification code has expired. Please request a new one."
 
@@ -236,6 +233,26 @@ def enterOTP():
             session.pop("otp_timelimit", None)
             session["otp_verified"] = True
             return redirect(url_for("new_pass"))
+
+        if purpose == "signup":
+            init_database()
+            Password = session["Password"]
+            Username = session["Username"]
+            Email = session["user_email"]
+            connection = sqlite3.connect("database.db") 
+            hashed = generate_password_hash(Password)
+            connection.execute(
+                "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
+                (Username, Email, hashed),
+            )
+            connection.commit()
+            connection.close
+            session.pop("OTP_code", None)
+            session.pop("otp_timelimit", None)
+            session.pop("user_email", None)
+            session.pop("Password", None)
+            session.pop("Username", None)
+            return "homepage"
     
 @app.route("/resend",methods=["POST"])
 def resendcode():
