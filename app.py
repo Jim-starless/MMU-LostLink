@@ -56,6 +56,29 @@ def send_OTP(OTP,email):
     msg["Reply-To"] = "noreply@gmail.com"
     msg.set_content(f"Your verification code is: {OTP}\n\nThis code expires in 5 minutes.\n\n\n(Ignore this message if you didn't request this.)")
     server.send_message(msg)
+#set a user become admin
+def setadmin():
+    connection = sqlite3.connect("database.db")
+
+    connection.execute(
+        "UPDATE users SET role = ? WHERE username = ?",("admin", "jimlong")
+    )
+    connection.commit()
+    connection.close()
+def setTestUser():
+    connection = sqlite3.connect("database.db")
+    connection.execute(
+        """
+        INSERT INTO users (username, email, password, role)
+        VALUES (?, ?, ?, ?)
+        """,
+        (
+            "testuser","testuser@mmu.edu.my",generate_password_hash("testpassword"),"user",
+        ),
+    )
+
+    connection.commit()
+    connection.close()
 
 #HOMEPAGE ROUTE
 @app.route("/")
@@ -352,6 +375,13 @@ def new_pass():
             flash("Successfully created a new password.")
         return redirect(url_for("login"))
 
+@app.route("/admin",methods=["GET"])
+def admin():
+    setadmin()
+    connection = sqlite3.connect("database.db")
+    users = connection.execute("SELECT id, username, email, role FROM users").fetchall()
+    connection.close()
 
+    return render_template("admin.html", users=users)
 if __name__ == "__main__":
     app.run(debug=True)
