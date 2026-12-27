@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Lost Item | MMU LostLink</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Leaflet Map CSS -->
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+    
+</head>
+
+<body>
+
+
+    <!-- NAVIGATION BAR -->
+    <header class="navbar">
+        <div class="container nav-container">
+
+            <a href="index.html" class="logo">
+                <span class="logo-icon">L+</span>
+                <span>MMU LostLink<span class="red">+</span></span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="index.html#browse">Browse Items</a>
+                <a href="index.html#how-it-works">How It Works</a>
+            </nav>
+
+            <div class="nav-buttons">
+                <a href="login.html" class="login-btn">Log In</a>
+                <a href="register.html" class="signup-btn">Sign Up</a>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="lost-report-page">
+
+        <div class="lost-report-container">
+
+            <div class="lost-report-heading">
+                <span class="eyebrow">MMU CAMPUS LOST & FOUND</span>
+
+                <h1>Report a Lost Item</h1>
+
+                <p>
+                    Lost something on campus?
+                    Let us help you find it.
+                </p>
+            </div>
+
+
+            <!-- REPORTING FORM -->
+            <form class="lost-report-form" id="lostItemForm">
+
+                <h2>Item Information</h2>
+
+                <p class="form-description">
+                    Please provide accurate information
+                    about your lost item.
+                </p>
+
+
+                <div class="form-group">
+                    <label for="itemName">Item Name *</label>
+
+                    <input
+                        type="text"
+                        id="itemName"
+                        name="itemName"
+                        placeholder="e.g. Black Wallet"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="category">Item Category *</label>
+
+                    <select id="category" name="category" required>
+                        <option value="">Select a category</option>
+                        <option>Electronics</option>
+                        <option>Personal Belongings</option>
+                        <option>Documents</option>
+                        <option>Clothing</option>
+                        <option>Accessories</option>
+                        <option>Others</option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="description">Item Description *</label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="4"
+                        placeholder="Describe your lost item..."
+                        required
+                    ></textarea>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="dateLost">Date Lost *</label>
+
+                    <input
+                        type="date"
+                        id="dateLost"
+                        name="dateLost"
+                        required
+                    >
+                </div>
+
+
+              
+<!-- LOCATION LOST WITH INTERACTIVE MAP -->
+
+<div class="form-group location-section">
+
+    <label for="location">Location Lost *</label>
+
+    <p class="location-description">
+        Search for a campus building or click on the map
+        to select exactly where you lost your item.
+    </p>
+
+    <!-- LOCATION SEARCH -->
+    <input
+        type="text"
+        id="location"
+        name="location"
+        placeholder="e.g. MMU Library, Lecture Hall..."
+        required
+    >
+
+    <!-- INTERACTIVE MAP -->
+    <div id="campusMap"></div>
+
+    <small class="map-instruction">
+        <span>📍</span>
+        Click on the map to place your location marker.
+        You can drag the marker to adjust its position.
+    </small>
+
+    <!-- SELECTED LOCATION -->
+    <div class="selected-location">
+
+        <h4>Selected Location</h4>
+
+        <p id="selectedLocation">
+            No location selected yet.
+        </p>
+
+        <div class="coordinate-details">
+
+            <span>
+                Latitude:
+                <strong id="latitudeDisplay">Not selected</strong>
+            </span>
+
+            <span>
+                Longitude:
+                <strong id="longitudeDisplay">Not selected</strong>
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- HIDDEN COORDINATE FIELDS -->
+    <input
+        type="hidden"
+        id="latitude"
+        name="latitude"
+    >
+
+    <input
+        type="hidden"
+        id="longitude"
+        name="longitude"
+    >
+
+    </div>
+
+              
+<!-- UPLOAD ITEM PHOTO SECTION -->
+<section class="photo-upload-section">
+
+    <div class="photo-upload-heading">
+
+        <div class="camera-icon">
+            <svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>
+                <circle cx="12" cy="13" r="4"/>
+            </svg>
+        </div>
+
+        <div>
+            <h2>Upload Item Photo</h2>
+            <p>Upload a photograph to help identify your item.</p>
+        </div>
+
+    </div>
+
+    <!-- DRAG AND DROP AREA -->
+    <div class="photo-dropzone" id="photoDropzone">
+
+        <input
+            type="file"
+            id="itemPhoto"
+            name="itemPhoto"
+            accept=".jpg,.jpeg,.png"
+            hidden
+        >
+
+        <div class="dropzone-content" id="dropzoneContent">
+
+            <div class="upload-illustration">
+                <svg viewBox="0 0 100 85" fill="none">
+                    <rect x="12" y="12" width="65" height="55"
+                        rx="9" stroke="#B5122A" stroke-width="4"
+                        transform="rotate(-9 12 12)"/>
+
+                    <rect x="24" y="19" width="65" height="55"
+                        rx="9" fill="#FFF5F6"
+                        stroke="#E15B70" stroke-width="4"/>
+
+                    <circle cx="72" cy="34" r="6" fill="#B5122A"/>
+
+                    <path d="M29 65L46 46L58 57L68 47L84 65"
+                        stroke="#B5122A" stroke-width="4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"/>
+
+                    <circle cx="79" cy="70" r="15" fill="#B5122A"/>
+                    <path d="M79 78V62M73 68L79 62L85 68"
+                        stroke="white" stroke-width="3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <h3>Drag and drop your photo here</h3>
+
+            <span class="or-text">or</span>
+
+            <button type="button" class="choose-file-btn"
+                id="chooseFileBtn">
+
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 16V4"/>
+                    <path d="m7 9 5-5 5 5"/>
+                    <path d="M20 16v3H4v-3"/>
+                </svg>
+
+                Choose File
+            </button>
+
+            <p class="selected-file-name" id="selectedFileName">
+                No file chosen
+            </p>
+
+            <div class="format-info">
+                <span>JPG</span>
+                <span>PNG</span>
+                <span>JPEG</span>
+                <p>(Max: 10 MB)</p>
+            </div>
+
+        </div>
+
+        <!-- IMAGE PREVIEW -->
+        <div class="photo-preview" id="photoPreview" hidden>
+
+            <img id="previewImage" src="" alt="Selected item photo">
+
+            <div class="preview-details">
+                <strong id="previewName">Image selected</strong>
+                <span id="previewSize"></span>
+            </div>
+
+            <button type="button" id="removePhoto"
+                class="remove-photo-btn">
+                Remove
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+                <button type="submit" class="submit-report-btn">
+                    Submit Lost Item Report
+                </button>
+
+                <!-- Leaflet JavaScript -->
+                 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+                 <!-- Your JavaScript -->
+                <script src="js/script.js"></script>
+
+                
+                         
+
+            </form>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
