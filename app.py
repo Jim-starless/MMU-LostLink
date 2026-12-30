@@ -6,6 +6,7 @@ import sqlite3, os, re, random, smtplib, time, math, threading
 app = Flask(__name__)
 currentdirectory = os.path.dirname(os.path.abspath(__file__))
 app.secret_key = "VffM8JTkic"
+app.config["PERMANENT_SESSION_LIFETIME"] = 60*60*24*7
 #---Variables---
 email_pattern = re.compile(r"^[a-zA-Z.]+@(student\.)?mmu\.edu\.my$")
 username_pattern = re.compile(r"^[a-zA-Z0-9_]+$")
@@ -248,7 +249,9 @@ def enterOTP():
         if purpose == "login":
             session.pop("OTP_code", None)
             session.pop("otp_timelimit", None)
+            session["logged_email"] = session.get("user_email", None)
             session.pop("user_email", None)
+            session.permanent = True
             return "success login"
 
         if purpose == "reset":
@@ -270,11 +273,13 @@ def enterOTP():
             )
             connection.commit()
             connection.close
+            session["logged_email"] = session.get("user_email", None)
             session.pop("OTP_code", None)
             session.pop("otp_timelimit", None)
             session.pop("user_email", None)
             session.pop("Password", None)
             session.pop("Username", None)
+            session.permanent = True
             return "homepage"
     
 @app.route("/resend",methods=["POST"])
@@ -377,11 +382,43 @@ def new_pass():
 
 @app.route("/admin",methods=["GET"])
 def admin():
-    setadmin()
+    if "logged_email" not in session:
+        return redirect(url_for("home"))
     connection = sqlite3.connect("database.db")
+    users = connection.execute("SELECT role FROM users where email = ?",(session["logged_email"],)).fetchone()
+    if users is None or users[0] != "admin":
+        return redirect(url_for("home"))
+    
+    #setadmin()
     users = connection.execute("SELECT id, username, email, role FROM users").fetchall()
     connection.close()
 
     return render_template("admin.html", users=users)
+
+@app.route("/admin/users",methods=["GET"])
+def admin_users():
+    if "logged_email" not in session:
+        return redirect(url_for("home"))
+    connection = sqlite3.connect("database.db")
+    users = connection.execute("SELECT role FROM users where email = ?",(session["logged_email"],)).fetchone()
+    if users is None or users[0] != "admin":
+        return redirect(url_for("home"))
+
+    connection = sqlite3.connect("database.db")
+    user_row = connection.execute(
+        "SELECT role FROM users WHERE email = ?",
+        (session["logged_email"],),
+    ).fetchone()
+
+    if user_row is None or user_row[0] != "admin":
+        connection.close()
+        return redirect(url_for("home"))
+
+    all_users = connection.execute(
+        "SELECT id, username, email, role FROM users"
+    ).fetchall()
+    connection.close()
+
+    return render_template("admin_users.html", users=all_users)
 if __name__ == "__main__":
     app.run(debug=True)

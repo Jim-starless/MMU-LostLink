@@ -13,20 +13,20 @@
 <body class="bg-light">
 
     <nav class="navbar bg-white shadow-sm px-4 py-3 mb-4">
-        <div class="h4 mb-0 fw-bold">
+        <div class="h1 mb-0 fw-bold me-4">
             <a href="{{url_for('home')}}" class="text-decoration-none">
                 <span class="text-primary">MMU</span> <span class="text-danger">LostLink</span>
             </a>
             <span class="text-muted fw-normal fs-6 ms-2">Admin</span>
         </div>
 
-        <button type="button" class="btn btn-primary rounded-pill px-3 d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#userspopup">
+        <button type="button" class="me-auto btn btn-primary rounded-pill px-3 d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#userspopup">
             <div class="material-symbols-outlined fs-6">group</div>
             <span>View All Users</span>
         </button>
         
         <div class="d-flex align-items-center gap-3">
-            <a href="" class="btn btn-outline-danger btn-sm rounded-pill px-3">Logout</a>
+            <a href="" class="btn btn-outline-danger rounded-pill px-3">Logout</a>
         </div>
     </nav>
     
@@ -60,7 +60,7 @@
 
         <div class="bg-white rounded-4 shadow-sm p-4">
             <h5 class="fw-bold mb-3">All Reports</h5>
-
+            
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
@@ -70,7 +70,7 @@
                             <th>Type</th>
                             <th>Location</th>
                             <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -80,7 +80,7 @@
                             <td><span class="badge rounded-pill text-bg-danger">Lost</span></td>
                             <td>CLC</td>
                             <td><span class="badge rounded-pill text-bg-light border text-dark">Open</span></td>
-                            <td class="text-end">
+                            <td>
                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1">
                                     <span class="material-symbols-outlined fs-6">delete</span>
                                     <span>Delete</span>
@@ -94,7 +94,7 @@
                             <td><span class="badge rounded-pill text-bg-primary">Found</span></td>
                             <td>Library</td>
                             <td><span class="badge rounded-pill text-bg-light border text-dark">Claimed</span></td>
-                            <td class="text-end">
+                            <td>
                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1">
                                     <span class="material-symbols-outlined fs-6">delete</span>
                                     <span>Delete</span>
@@ -108,7 +108,7 @@
                             <td><span class="badge rounded-pill text-bg-primary">Found</span></td>
                             <td>Cafeteria</td>
                             <td><span class="badge rounded-pill text-bg-light border text-dark">Recovered</span></td>
-                            <td class="text-end">
+                            <td>
                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1">
                                     <span class="material-symbols-outlined fs-6">delete</span>
                                     <span>Delete</span>
@@ -127,6 +127,10 @@
             <div class="modal-content rounded-4 border-0 shadow">
                 <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title fw-bold">All Users</h5>
+                            <a href="admin/users" class="btn btn-sm btn-outline-primary rounded-pill ms-3 d-inline-flex align-items-center gap-1">
+                                <span class="material-symbols-outlined">manage_accounts</span>
+                                <span>Manage all users</span>
+                            </a>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body table-responsive">
@@ -145,11 +149,13 @@
                                 <td class="border-end text-muted">#{{ user[0] }}</td>
                                 <td class="border-end fw-medium">{{ user[1] }}</td>
                                 <td class="border-end">{{ user[2] }}</td>
-                                <td>
-                                    <span class="badge rounded-pill text-bg-light border text-dark">
-                                        {{ user[3] }}
-                                    </span>
-                                </td>
+                            <td>
+                                {% if user[3] == 'admin' %}
+                                    <span class="badge rounded-pill text-bg-danger">admin</span>
+                                {% else %}
+                                    <span class="badge rounded-pill text-bg-light border text-dark">{{ user[3] }}</span>
+                                {% endif %}
+                            </td>
                             </tr>
                             {% else %}
                             <tr>
