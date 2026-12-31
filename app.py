@@ -389,7 +389,6 @@ def admin():
     if users is None or users[0] != "admin":
         return redirect(url_for("home"))
     
-    #setadmin()
     users = connection.execute("SELECT id, username, email, role FROM users").fetchall()
     connection.close()
 
@@ -397,28 +396,41 @@ def admin():
 
 @app.route("/admin/users",methods=["GET"])
 def admin_users():
+
     if "logged_email" not in session:
         return redirect(url_for("home"))
+    
     connection = sqlite3.connect("database.db")
+
     users = connection.execute("SELECT role FROM users where email = ?",(session["logged_email"],)).fetchone()
+    
     if users is None or users[0] != "admin":
-        return redirect(url_for("home"))
-
-    connection = sqlite3.connect("database.db")
-    user_row = connection.execute(
-        "SELECT role FROM users WHERE email = ?",
-        (session["logged_email"],),
-    ).fetchone()
-
-    if user_row is None or user_row[0] != "admin":
         connection.close()
         return redirect(url_for("home"))
 
-    all_users = connection.execute(
-        "SELECT id, username, email, role FROM users"
-    ).fetchall()
+    users = connection.execute("SELECT id, username, email, role FROM users").fetchall()
     connection.close()
 
-    return render_template("admin_users.html", users=all_users)
+    return render_template("admin_users.html", users=users)
+
+@app.route("/admin/users/<int:uid>/role", methods=["POST"])
+def update_user_role(uid):
+    if "logged_email" not in session:
+        return redirect(url_for("home"))
+    
+    new_role = request.form.get("role")
+    
+    connection = sqlite3.connect("database.db")
+    user = connection.execute("SELECT role FROM users WHERE email = ?",(session["logged_email"],)).fetchone()
+   
+    if user is None or user[0] != "admin":
+        connection.close()
+        return redirect(url_for("home"))
+
+    connection.execute("UPDATE users SET role = ? WHERE id = ?",(new_role, uid))
+    connection.commit()
+    connection.close()
+    return redirect(url_for("admin_users"))
+
 if __name__ == "__main__":
     app.run(debug=True)
